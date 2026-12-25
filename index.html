@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowSentinel · lo-fi prototype</title>
+<meta name="description" content="Clickable low-fidelity wireframe prototype of FlowSentinel, a network intrusion detection system. Software Engineering project, NUTECH.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#2b2b2b; --mid:#6b6b6b; --soft:#a9a9a9; --fill:#ececea; --fill2:#f5f5f2; --paper:#fdfdfa; --hot:30,110,255; }
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; background:#dcdcd6; color:var(--ink); }
+body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow:hidden; }
+
+/* prototype chrome */
+#bar { position:fixed; inset:0 0 auto 0; height:46px; display:flex; align-items:center; gap:12px; padding:0 14px;
+  background:#2f2f2d; color:#f1f1ec; font-size:14px; z-index:10; }
+#bar b { font-weight:600; letter-spacing:.01em; white-space:nowrap; }
+#bar .tag0 { color:#bdbdb4; white-space:nowrap; }
+#bar .name { flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#bar button { background:#474743; color:#fff; border:0; border-radius:6px; height:30px; min-width:34px; padding:0 10px; font:inherit; cursor:pointer; }
+#bar button:hover { background:#5b5b56; }
+#bar button:focus-visible { outline:2px solid #9cc0ff; outline-offset:2px; }
+#stage { position:fixed; inset:46px 0 22px 0; overflow:hidden; }
+#scaler { position:absolute; left:50%; top:50%; width:1280px; height:800px; transform-origin:center center; transform:translate(-50%,-50%); box-shadow:0 6px 30px rgba(0,0,0,.25); }
+#foot { position:fixed; inset:auto 0 0 0; height:22px; padding:0 10px; font-size:11.5px; color:#55554f; text-align:center; line-height:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#foot .tip { margin-left:4px; }
+@media (max-width:900px) { #foot .tip { display:none; } }
+#menu { position:fixed; top:52px; right:12px; width:330px; max-height:calc(100% - 64px); overflow:auto; background:#fff; border-radius:10px;
+  box-shadow:0 10px 40px rgba(0,0,0,.3); padding:8px; z-index:11; display:none; font-size:14px; }
+#menu.open { display:block; }
+#menu a { display:flex; gap:10px; padding:8px 10px; border-radius:6px; color:#222; text-decoration:none; }
+#menu a:hover, #menu a.cur { background:#eef3ff; }
+#menu a span { color:#888; width:22px; text-align:right; font-variant-numeric:tabular-nums; }
+#turn { display:none; position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#2f2f2d; color:#fff; padding:6px 12px; border-radius:999px; font-size:13px; z-index:12; }
+@media (orientation:portrait) and (max-width:700px) { #turn { display:block; } #bar .tag0 { display:none; } }
+body.shot #bar, body.shot #foot, body.shot #turn { display:none; }
+body.shot #stage { inset:0; }
+body.shot #scaler { left:0; top:0; transform:none !important; box-shadow:none; }
+
+/* wireframe */
+.frame { position:relative; width:1280px; height:800px; background:var(--paper); overflow:hidden; display:none;
+  font-family:"Kalam","Comic Sans MS",cursive; font-size:17px; line-height:1.25; }
+.frame.on { display:block; }
+.sk { border:2px solid var(--ink); border-radius:255px 10px 225px 10px / 10px 225px 10px 255px; }
+.sk2 { border:2px solid var(--ink); border-radius:10px 225px 10px 255px / 255px 10px 225px 10px; }
+.hd { height:66px; display:flex; align-items:center; gap:18px; padding:0 28px; border-bottom:2px solid var(--ink); background:#fff; }
+.logo { display:flex; align-items:center; gap:8px; font-weight:700; font-size:22px; }
+.logo svg { width:30px; height:30px; }
+.nav { display:flex; gap:4px; flex:1; margin-left:14px; }
+.nav a { padding:5px 13px; border-radius:999px; color:var(--ink); white-space:nowrap; }
+.nav a.cur { background:var(--fill); font-weight:700; outline:2px solid var(--ink); }
+.badge { display:inline-block; min-width:22px; padding:0 6px; margin-left:4px; border-radius:999px; background:var(--ink); color:#fff; font-size:13px; text-align:center; line-height:20px; }
+.right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+.moon { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--ink); font-size:16px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:6px 16px; background:#fff; white-space:nowrap; cursor:default; }
+.btn.main { background:var(--ink); color:#fff; border-color:var(--ink); }
+.dot { width:10px; height:10px; border-radius:50%; background:var(--ink); display:inline-block; }
+.page { padding:26px 34px 0; }
+h1 { font-size:36px; margin:0 0 4px; font-weight:700; }
+h2 { font-size:24px; margin:0 0 10px; font-weight:700; }
+h3 { font-size:19px; margin:0 0 8px; font-weight:700; }
+.sub { color:var(--mid); margin:0 0 14px; }
+.ph { position:relative; border:2px solid var(--soft); background:var(--fill2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0L100 100M100 0L0 100' stroke='%23b9b9b3' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  display:grid; place-items:center; color:var(--mid); text-align:center; font-size:15px; }
+.ph span { background:var(--paper); padding:2px 8px; border-radius:6px; }
+.sec { padding:14px 16px; background:#fff; }
+.row { display:flex; gap:16px; }
+.col { display:flex; flex-direction:column; gap:14px; }
+.stat { flex:1; padding:10px 16px; }
+.stat small { color:var(--mid); font-size:15px; display:block; }
+.stat b { font-size:30px; }
+.tag { display:inline-block; padding:0 9px; border:2px solid var(--ink); border-radius:999px; font-size:14px; line-height:20px; white-space:nowrap; }
+.tag.dark { background:var(--ink); color:#fff; }
+.tag.grey { background:var(--fill); }
+.tl { color:var(--mid); font-size:15px; }
+.lines i { display:block; height:9px; border-radius:5px; background:var(--fill); margin:7px 0; }
+table { border-collapse:collapse; width:100%; font-size:16px; }
+th { text-align:left; font-weight:700; padding:6px 10px; border-bottom:2px solid var(--ink); }
+td { padding:6px 10px; border-bottom:1.5px dashed var(--soft); white-space:nowrap; }
+tr.sel td { background:var(--fill); }
+.inp { padding:6px 12px; background:#fff; color:var(--mid); min-width:170px; }
+.note { position:absolute; width:205px; padding:10px 12px; background:#fff4a3; color:#3d3a1a; font-size:15px; line-height:1.2;
+  box-shadow:2px 3px 0 rgba(0,0,0,.12); transform:rotate(-1.6deg); z-index:3; }
+.note.r { transform:rotate(1.4deg); }
+.dim { position:absolute; inset:0; background:rgba(60,60,55,.38); z-index:4; }
+.bar { height:12px; background:var(--fill); border:2px solid var(--ink); border-radius:8px; position:relative; overflow:hidden; }
+.bar u { position:absolute; inset:0 auto 0 0; background:var(--ink); text-decoration:none; }
+.seg { display:inline-flex; border:2px solid var(--ink); border-radius:999px; overflow:hidden; }
+.seg a { padding:4px 13px; border-right:2px solid var(--ink); white-space:nowrap; color:var(--ink); }
+.seg a:last-child { border-right:0; }
+.seg a.cur { background:var(--ink); color:#fff; }
+.step { display:flex; gap:10px; align-items:flex-start; margin:0 0 9px; }
+.step em { font-style:normal; width:26px; height:26px; flex:none; border:2px solid var(--ink); border-radius:50%; display:grid; place-items:center; font-size:14px; font-weight:700; }
+.card { padding:12px 14px; background:#fff; }
+.foot-note { position:absolute; left:34px; bottom:12px; font-size:13px; color:var(--soft); }
+
+/* hotspots */
+[data-go], .tap { cursor:pointer; }
+.flash [data-go], .flash .tap { outline:3px solid rgba(var(--hot),.75) !important; background-color:rgba(var(--hot),.16) !important; transition:none; }
+[data-go]:hover, .tap:hover { box-shadow:0 0 0 3px rgba(var(--hot),.35); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>FlowSentinel</b><span class="tag0">lo-fi prototype</span>
+  <span class="name" id="scrname">Screen</span>
+  <button id="prev" aria-label="Previous screen">&#9664;</button>
+  <button id="next" aria-label="Next screen">&#9654;</button>
+  <button id="menubtn" aria-expanded="false" aria-controls="menu">&#9776; Screens</button>
+</div>
+<nav id="menu" aria-label="All screens"></nav>
+<div id="turn">Turn your phone sideways for a bigger view</div>
+
+<div id="stage"><div id="scaler">
+
+<!-- ============ 0 HOW IT RUNS ============ -->
+<section class="frame" data-name="How it runs (physical setup)">
+  <div class="page" style="padding-top:30px">
+    <h1>How FlowSentinel runs</h1>
+    <p class="sub">One laptop watches the network. Everything else happens in the browser on that same laptop.</p>
+  </div>
+  <svg width="1280" height="560" viewBox="0 0 1280 560" style="position:absolute;left:0;top:120px" font-family="Kalam, cursive" font-size="17" fill="none" stroke="#2b2b2b" stroke-width="2">
+    <!-- internet -->
+    <path d="M1040 70c-10-40 50-55 70-25 15-30 75-20 70 20 35 0 40 50 5 55H1045c-40-5-40-50-5-50z" fill="#f5f5f2"/>
+    <text x="1080" y="100" fill="#2b2b2b" stroke="none">Internet</text>
+    <!-- router -->
+    <rect x="840" y="210" width="190" height="70" rx="10" fill="#fff"/>
+    <text x="868" y="242" fill="#2b2b2b" stroke="none" font-weight="700">Switch / router</text>
+    <text x="868" y="266" fill="#6b6b6b" stroke="none" font-size="15">(mirror port or own link)</text>
+    <path d="M1000 210 C1040 170 1090 150 1100 128"/>
+    <!-- devices -->
+    <rect x="1110" y="210" width="120" height="70" rx="8" fill="#fff"/><text x="1140" y="252" fill="#2b2b2b" stroke="none">PC</text>
+    <rect x="1110" y="310" width="120" height="70" rx="8" fill="#fff"/><text x="1128" y="352" fill="#2b2b2b" stroke="none">Phone</text>
+    <rect x="1110" y="410" width="120" height="70" rx="8" fill="#fff"/><text x="1122" y="452" fill="#2b2b2b" stroke="none">IP camera</text>
+    <path d="M1030 245H1110M1030 260 C1070 270 1080 340 1110 345M1030 270 C1060 300 1070 440 1110 445"/>
+    <!-- laptop -->
+    <rect x="60" y="20" width="700" height="470" rx="14" fill="#fff"/>
+    <text x="84" y="54" fill="#2b2b2b" stroke="none" font-weight="700" font-size="21">Laptop (Windows 11)</text>
+    <path d="M760 245H840" stroke-width="3"/>
+    <text x="774" y="226" fill="#6b6b6b" stroke="none" font-size="13">network</text><text x="774" y="240" fill="#6b6b6b" stroke="none" font-size="13">card</text>
+    <!-- npcap -->
+    <rect x="84" y="80" width="200" height="56" rx="8" fill="#f5f5f2"/>
+    <text x="100" y="105" fill="#2b2b2b" stroke="none" font-weight="700">Npcap driver</text>
+    <text x="100" y="126" fill="#6b6b6b" stroke="none" font-size="15">copies packet headers</text>
+    <!-- backend -->
+    <rect x="320" y="80" width="420" height="190" rx="10" fill="#fff" stroke-dasharray="7 5"/>
+    <text x="338" y="106" fill="#2b2b2b" stroke="none" font-weight="700">Python: python -m backend</text>
+    <rect x="338" y="120" width="120" height="56" rx="6" fill="#f5f5f2"/><text x="352" y="153" fill="#2b2b2b" stroke="none">Flow engine</text>
+    <rect x="472" y="120" width="120" height="56" rx="6" fill="#f5f5f2"/><text x="486" y="145" fill="#2b2b2b" stroke="none">Models</text><text x="486" y="166" fill="#6b6b6b" stroke="none" font-size="14">XGBoost + AE</text>
+    <rect x="606" y="120" width="116" height="56" rx="6" fill="#f5f5f2"/><text x="620" y="153" fill="#2b2b2b" stroke="none">FastAPI</text>
+    <rect x="338" y="192" width="180" height="60" rx="6" fill="#f5f5f2"/><text x="352" y="218" fill="#2b2b2b" stroke="none">SQLite app.db</text><text x="352" y="240" fill="#6b6b6b" stroke="none" font-size="14">sessions + alerts</text>
+    <rect x="534" y="192" width="188" height="60" rx="6" fill="#f5f5f2"/><text x="548" y="218" fill="#2b2b2b" stroke="none">Rules + honeypot</text><text x="548" y="240" fill="#6b6b6b" stroke="none" font-size="14">cross-flow, lab only</text>
+    <path d="M284 108H338"/><path d="M332 103l8 5-8 5"/>
+    <!-- browser -->
+    <rect x="84" y="300" width="280" height="168" rx="10" fill="#fff"/>
+    <rect x="84" y="300" width="280" height="30" rx="10" fill="#ececea"/>
+    <text x="100" y="321" fill="#2b2b2b" stroke="none" font-size="15">127.0.0.1:8000</text>
+    <text x="100" y="360" fill="#2b2b2b" stroke="none" font-weight="700">Browser: dashboard</text>
+    <text x="100" y="386" fill="#6b6b6b" stroke="none" font-size="15">REST for pages,</text>
+    <text x="100" y="408" fill="#6b6b6b" stroke="none" font-size="15">WebSocket for live updates</text>
+    <path d="M230 300V285H750V148H728" stroke-dasharray="6 5"/><path d="M736 143l-9 5 9 5"/><text x="98" y="291" fill="#6b6b6b" stroke="none" font-size="14">HTTP + WebSocket</text>
+    <!-- loopback lab -->
+    <rect x="400" y="300" width="340" height="168" rx="10" fill="#f5f5f2" stroke-dasharray="4 4"/>
+    <text x="416" y="326" fill="#2b2b2b" stroke="none" font-weight="700">Attack lab on loopback 127.0.0.0/8</text>
+    <text x="416" y="354" fill="#2b2b2b" stroke="none" font-size="15">Victim 127.0.0.10: web 8080, login 2121</text>
+    <text x="416" y="376" fill="#2b2b2b" stroke="none" font-size="15">Honeypot on 22 (SSH) and 23 (Telnet)</text>
+    <text x="416" y="398" fill="#2b2b2b" stroke="none" font-size="15">Normal users 127.0.0.21 to .24</text>
+    <text x="416" y="420" fill="#2b2b2b" stroke="none" font-size="15">Attackers 127.0.0.61 and up</text>
+    <text x="416" y="448" fill="#6b6b6b" stroke="none" font-size="14">never leaves the laptop</text>
+  </svg>
+  <div class="row" style="position:absolute;left:60px;top:650px;gap:14px;font-size:17px">
+    <div class="card sk"><b>1.</b> Install Npcap</div><div class="card sk2"><b>2.</b> Run: python -m backend</div>
+    <div class="card sk"><b>3.</b> Open 127.0.0.1:8000</div><div class="card sk2"><b>4.</b> Click &ldquo;New analysis&rdquo;</div></div>
+  <div class="note" style="left:860px;top:440px;width:230px">Admin only: capture rights come from Npcap. The server listens on 127.0.0.1, so nobody else can control it.</div>
+  <div class="btn main sk" data-go="1" style="position:absolute;right:46px;top:44px;font-size:19px">Open the dashboard &rarr;</div>
+</section>
+
+<!-- header templates are copied in by script: data-hd="idle|run" data-cur -->
+
+<!-- ============ 1 OVERVIEW BEFORE START ============ -->
+<section class="frame" data-name="Overview, before an analysis" data-hd="idle" data-cur="Overview">
+  <div class="page">
+    <h1 style="font-size:44px">See the attack inside the traffic</h1>
+    <div class="row" style="margin-top:26px;gap:34px">
+      <div style="flex:1">
+        <h2 style="font-size:32px;max-width:15ch">Start with the demo, or use your own traffic</h2>
+        <p class="sub" style="max-width:44ch;font-size:19px">The demo is a made-up recording with a port scan and a SYN flood. Nothing is sent on your network.</p>
+        <div class="row" style="gap:14px;margin-top:22px">
+          <div class="btn main sk" data-go="3" style="font-size:19px">&#9654; Run the demo</div>
+          <div class="btn sk" data-go="2" style="font-size:19px">Use my own traffic</div>
+        </div>
+        <p class="tl" style="margin-top:30px"><span data-go="0" style="text-decoration:underline">How does it run on a real network? &rarr;</span></p>
+      </div>
+      <div class="ph sk2" style="flex:1.15;height:430px"><span>picture: traffic streams, one turning pink (attack)</span></div>
+    </div>
+  </div>
+  <div class="note r" style="left:520px;top:600px">First visit: the page is empty, so it shows one clear choice instead of zeros.</div>
+</section>
+
+<!-- ============ 2 NEW ANALYSIS DIALOG ============ -->
+<section class="frame" data-name="New analysis (start dialog)" data-hd="idle" data-cur="Overview">
+  <div class="page" style="opacity:.55">
+    <h1 style="font-size:44px">See the attack inside the traffic</h1>
+    <div class="ph" style="margin-top:26px;height:430px"><span>overview page behind the dialog</span></div>
+  </div>
+  <div class="dim"></div>
+  <div class="sk" style="position:absolute;left:250px;top:110px;width:780px;background:#fff;z-index:5;padding:24px 28px">
+    <div class="row" style="align-items:center"><h2 style="font-size:28px;margin:0">Start an analysis</h2><span class="tap" data-go="1" style="margin-left:auto;font-size:26px;padding:0 8px">&#10005;</span></div>
+    <div class="col" style="margin-top:18px;gap:14px">
+      <div class="card sk2 row" style="align-items:center"><div style="flex:1"><h3>Run the demo</h3><div class="tl">A made-up recording with web traffic, a port scan and a SYN flood. Nothing is sent on your network.</div></div><div class="btn main sk" data-go="3">Run the demo</div></div>
+      <div class="card sk2 row" style="align-items:center"><div style="flex:1"><h3>Open the attack lab</h3><div class="tl">Launch real attacks inside this computer and see which ones are caught.</div></div><div class="btn sk" data-go="8">Open the lab</div></div>
+      <div class="card sk2 row" style="align-items:center"><div style="flex:1"><h3>Open a recording</h3><div class="tl">A .pcap or .pcapng file saved from Wireshark or tcpdump.</div></div><div class="btn sk" data-go="10">Choose file</div></div>
+      <div class="card sk2"><h3>Watch this computer&rsquo;s network</h3><div class="tl">Reads the packet headers of this computer&rsquo;s own traffic as they arrive.</div>
+        <div class="row" style="margin-top:10px;align-items:center"><span class="tl">Network card</span><div class="inp sk" style="min-width:300px">Wi-Fi &#9662;</div><div class="btn main sk" data-go="3">Start watching</div></div></div>
+    </div>
+  </div>
+  <div class="note" style="left:1048px;top:420px;width:200px">Live watching needs Npcap. If it is missing, the dialog says why instead of failing.</div>
+</section>
+
+<!-- ============ 3 OVERVIEW DURING SESSION ============ -->
+<section class="frame" data-name="Overview, during an analysis" data-hd="run" data-cur="Overview">
+  <div class="page" style="padding-top:18px">
+    <div class="row" style="align-items:baseline"><h1>Overview</h1><span class="tl" style="margin-left:14px">Most targeted: 192.168.56.10</span></div>
+    <div class="row" style="margin-top:10px">
+      <div class="stat sk"><small>Packets</small><b>12,480</b></div>
+      <div class="stat sk2"><small>Data</small><b>9.6 MB</b></div>
+      <div class="stat sk"><small>Average speed</small><b>1.2 Mbit/s</b></div>
+      <div class="stat sk2"><small>Hosts seen</small><b>14</b></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div class="sec sk" style="flex:1.7;height:430px">
+        <h3>Who is talking to whom</h3>
+        <div class="tl" style="margin-top:-4px">Each band is a group of conversations. Wider means more data.</div>
+        <div class="ph" style="height:250px;margin-top:8px"><span>network map: hosts left, services right, attack bands marked</span>
+          <div class="tap sk" data-go="4" style="position:absolute;left:20px;top:40px;padding:2px 10px;background:#fff">192.168.56.66</div>
+          <div class="sk" style="position:absolute;right:20px;top:110px;padding:2px 10px;background:#fff">:80 web</div>
+        </div>
+        <div style="margin-top:10px"><b style="font-size:16px">Attack timeline</b>
+          <div style="position:relative;height:34px;border-bottom:2px solid var(--ink);margin-top:2px">
+            <span class="tag dark tap" data-go="7" style="position:absolute;left:28%;top:2px">Port scan</span>
+            <span class="tag dark tap" data-go="7" style="position:absolute;left:62%;top:2px">SYN flood</span>
+          </div></div>
+      </div>
+      <div class="sec sk2" style="flex:1;height:430px">
+        <div class="row" style="align-items:center"><h3 style="margin:0">Most serious alerts</h3><span class="tap" data-go="6" style="margin-left:auto;text-decoration:underline;font-size:16px">All alerts</span></div>
+        <div class="col" style="gap:8px;margin-top:12px">
+          <div class="card sk tap" data-go="7"><span class="tag dark">Critical</span> <b>SYN flood</b><div class="tl">to 192.168.56.10:80 · 600 half-open</div></div>
+          <div class="card sk2 tap" data-go="7"><span class="tag">Medium</span> <b>Port scan</b><div class="tl">192.168.56.66 tried 200 ports</div></div>
+          <div class="card sk tap" data-go="7"><span class="tag grey">Low</span> <b>Unusual traffic</b><div class="tl">anomaly score above the limit</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note r" style="left:1010px;top:690px;width:240px">Numbers update every second over a WebSocket. No refresh button.</div>
+</section>
+
+<!-- ============ 4 TRAFFIC ============ -->
+<section class="frame" data-name="Traffic (all conversations)" data-hd="run" data-cur="Traffic">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:flex-start"><div><h1>Traffic</h1><p class="sub">Every conversation between two hosts, and what the models made of it. Select one to see its measurements.</p></div><div class="btn sk" style="margin-left:auto">Save as CSV</div></div>
+    <div class="row" style="align-items:center;gap:12px">
+      <div class="inp sk" style="min-width:260px">Filter by IP address</div>
+      <div class="inp sk2">TCP and UDP &#9662;</div>
+      <div class="inp sk">All verdicts &#9662;</div>
+      <span class="tl" style="text-decoration:underline">Clear</span>
+    </div>
+    <div class="sec sk2" style="margin-top:14px;padding:6px 10px">
+      <table>
+        <tr><th>Ended</th><th>From</th><th>Service</th><th>Packets</th><th>Content</th><th>Lasted</th><th>Verdict</th></tr>
+        <tr class="tap" data-go="5"><td>10:42:18</td><td>192.168.56.66 &rarr; .10</td><td>HTTP :80</td><td>1</td><td>0 B</td><td>0 s</td><td><span class="tag dark">SYN flood</span></td></tr>
+        <tr class="tap" data-go="5"><td>10:42:17</td><td>192.168.56.66 &rarr; .10</td><td>:443</td><td>2</td><td>0 B</td><td>0.01 s</td><td><span class="tag">Port scan</span></td></tr>
+        <tr class="tap" data-go="5"><td>10:42:15</td><td>192.168.56.21 &rarr; .10</td><td>HTTP :80</td><td>14</td><td>8.2 kB</td><td>0.4 s</td><td>Normal</td></tr>
+        <tr class="tap" data-go="5"><td>10:42:14</td><td>192.168.56.22 &rarr; 8.8.8.8</td><td>DNS :53</td><td>2</td><td>96 B</td><td>0.03 s</td><td>Normal</td></tr>
+        <tr class="tap" data-go="5"><td>10:42:12</td><td>192.168.56.66 &rarr; .10</td><td>SSH :22</td><td>2</td><td>0 B</td><td>0.01 s</td><td><span class="tag">Port scan</span></td></tr>
+        <tr class="tap" data-go="5"><td>10:42:11</td><td>192.168.56.23 &rarr; .10</td><td>HTTP :80</td><td>11</td><td>5.9 kB</td><td>0.3 s</td><td>Normal</td></tr>
+        <tr class="tap" data-go="5"><td>10:42:09</td><td>192.168.56.24 &rarr; .10</td><td>HTTPS :443</td><td>22</td><td>31 kB</td><td>1.1 s</td><td>Normal</td></tr>
+        <tr class="tap" data-go="5"><td>10:42:06</td><td>192.168.56.21 &rarr; .10</td><td>HTTP :80</td><td>9</td><td>4.4 kB</td><td>0.2 s</td><td>Normal</td></tr>
+      </table>
+      <div class="row" style="justify-content:flex-end;align-items:center;padding:8px 6px 2px;gap:10px"><span class="tl">1-8 of 1,204</span><span class="btn sk">&lsaquo;</span><span class="btn sk2">&rsaquo;</span></div>
+    </div>
+  </div>
+  <div class="note" style="left:1010px;top:620px">Click any row to open its details.</div>
+</section>
+
+<!-- ============ 5 FLOW DRAWER ============ -->
+<section class="frame" data-name="Flow details (drawer)" data-hd="run" data-cur="Traffic">
+  <div class="page" style="padding-top:20px;opacity:.5"><h1>Traffic</h1><div class="ph" style="height:560px;margin-top:20px"><span>traffic table behind</span></div></div>
+  <div class="dim"></div>
+  <div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#fff;border-left:2px solid var(--ink);z-index:5;padding:22px 26px">
+    <div class="row" style="align-items:center"><h2 style="margin:0">Flow details</h2><span class="tap" data-go="4" style="margin-left:auto;font-size:26px;padding:0 8px">&#10005;</span></div>
+    <p style="margin:8px 0 4px;font-size:19px"><b>192.168.56.66:51234 &rarr; 192.168.56.10:80</b> · TCP</p>
+    <p class="tl" style="margin:0 0 12px">1 packet · 0 B · ended on timeout (SYN, no answer)</p>
+    <span class="tag dark">DoS · 97% sure</span>
+    <h3 style="margin-top:18px">What each model said</h3>
+    <div class="card sk2"><div class="row" style="align-items:center"><span style="width:180px">Known-attack model</span><div class="bar" style="flex:1"><u style="width:97%"></u></div><span style="width:56px;text-align:right">97%</span></div>
+      <div class="row" style="align-items:center;margin-top:10px"><span style="width:180px">Anomaly model</span><div class="bar" style="flex:1"><u style="width:68%"></u></div><span style="width:56px;text-align:right">0.21</span></div>
+      <div class="tl" style="margin-top:6px">limit 0.145: above it, so it is also unusual</div></div>
+    <h3 style="margin-top:18px">Why it was flagged</h3>
+    <div class="card sk lines" style="padding:10px 14px">
+      <div class="row" style="align-items:center"><span style="width:230px">SYN flag count</span><div class="bar" style="flex:1"><u style="width:80%"></u></div></div>
+      <div class="row" style="align-items:center;margin-top:8px"><span style="width:230px">Backward packets</span><div class="bar" style="flex:1"><u style="width:55%"></u></div></div>
+      <div class="row" style="align-items:center;margin-top:8px"><span style="width:230px">Flow duration</span><div class="bar" style="flex:1"><u style="width:32%"></u></div></div>
+    </div>
+    <p style="margin-top:16px">&#9656; All 40 measurements of this flow</p>
+    <div class="btn main sk" data-go="7" style="margin-top:4px">Open the alert &rarr;</div>
+  </div>
+  <div class="note r" style="left:120px;top:560px;width:300px">Drawer, not a new page: the analyst keeps their place in the long table.</div>
+</section>
+
+<!-- ============ 6 ALERTS LIST ============ -->
+<section class="frame" data-name="Alerts (list)" data-hd="run" data-cur="Alerts">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:center"><h1>Alerts</h1><div class="btn sk" style="margin-left:auto">Save as CSV</div></div>
+    <div class="row" style="align-items:center;gap:12px;margin:10px 0 14px">
+      <span class="tl">Show</span><div class="inp sk">This session &#9662;</div>
+      <div class="inp sk2">Any severity &#9662;</div>
+      <div class="inp sk">Any status &#9662;</div>
+    </div>
+    <div class="row">
+      <div class="col" style="flex:1;gap:8px">
+        <div class="card sk tap" data-go="7"><span class="tag dark">Critical</span> <b>SYN flood</b> <span class="tl" style="float:right">10:42:18 · New</span><div class="tl">192.168.56.66 &rarr; 192.168.56.10:80 · rules</div></div>
+        <div class="card sk2 tap" data-go="7"><span class="tag dark">High</span> <b>DoS attack</b> <span class="tl" style="float:right">10:42:18 · New</span><div class="tl">192.168.56.66 &rarr; 192.168.56.10:80 · known-attack model</div></div>
+        <div class="card sk tap" data-go="7"><span class="tag">Medium</span> <b>Port scan</b> <span class="tl" style="float:right">10:42:12 · Acknowledged</span><div class="tl">192.168.56.66 tried 200 ports · rules</div></div>
+        <div class="card sk2 tap" data-go="7"><span class="tag grey">Low</span> <b>Unusual traffic</b> <span class="tl" style="float:right">10:41:55 · New</span><div class="tl">192.168.56.24 &rarr; 192.168.56.10:443 · anomaly model</div></div>
+        <div class="card sk tap" data-go="7"><span class="tag grey">Low</span> <b>Unusual traffic</b> <span class="tl" style="float:right">10:41:40 · False positive</span><div class="tl">192.168.56.22 &rarr; 8.8.8.8:53 · anomaly model</div></div>
+      </div>
+      <div class="ph sk2" style="flex:1.2;height:530px"><span>Select an alert to see why it was raised</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ALERT DETAIL ============ -->
+<section class="frame" data-name="Alert detail (why and what to do)" data-hd="run" data-cur="Alerts">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:center"><h1>Alerts</h1><span class="tap tl" data-go="6" style="margin-left:16px;text-decoration:underline">&larr; back to the list</span></div>
+    <div class="row" style="margin-top:12px">
+      <div class="col" style="flex:.8;gap:8px">
+        <div class="card sk tap" data-go="7" style="background:var(--fill)"><span class="tag dark">Critical</span> <b>SYN flood</b><div class="tl">10:42:18 · rules</div></div>
+        <div class="card sk2 tap" data-go="7"><span class="tag dark">High</span> <b>DoS attack</b><div class="tl">10:42:18 · model</div></div>
+        <div class="card sk tap" data-go="7"><span class="tag">Medium</span> <b>Port scan</b><div class="tl">10:42:12 · rules</div></div>
+        <div class="card sk2 tap" data-go="7"><span class="tag grey">Low</span> <b>Unusual traffic</b><div class="tl">10:41:55 · model</div></div>
+      </div>
+      <div class="sec sk2" style="flex:2">
+        <div class="row" style="align-items:center"><span class="tag dark">Critical</span><span class="tl" style="margin-left:auto">Status</span>
+          <div class="seg" id="status"><a class="cur tap">New</a><a class="tap">Acknowledged</a><a class="tap">Resolved</a><a class="tap">False positive</a></div></div>
+        <h2 style="font-size:30px;margin:8px 0 2px">SYN flood</h2>
+        <p style="margin:0 0 12px">192.168.56.66 started 600 connections to 192.168.56.10:80 in 10 s and never finished the handshake.</p>
+        <div class="row" style="gap:18px">
+          <div style="flex:1.1"><h3>How this alert was decided</h3>
+            <div class="step"><em>1</em><div>Packets captured<div class="tl">Only headers are read.</div></div></div>
+            <div class="step"><em>2</em><div>Turned into 40 measurements</div></div>
+            <div class="step"><em>3</em><div>Checked by three detectors</div></div>
+            <div class="step"><em>4</em><div>Rule fired: 600 half-open &gt; 200 limit</div></div>
+          </div>
+          <div style="flex:1"><h3>What to do</h3>
+            <div class="lines"><div>1. Check that 192.168.56.10 still answers.</div><div>2. Turn on SYN cookies on the server.</div><div>3. Block or rate-limit the source.</div></div>
+            <h3 style="margin-top:14px">What each model said</h3>
+            <div class="ph" style="height:70px"><span>two bars: known-attack model, anomaly model</span></div>
+          </div>
+        </div>
+        <div class="btn sk" data-go="5" style="margin-top:12px">Open this conversation &rarr;</div>
+      </div>
+    </div>
+  </div>
+  <div class="note r" style="left:30px;top:620px;width:250px">Status buttons save at once (PATCH). The list updates too.</div>
+</section>
+
+<!-- ============ 8 ATTACK LAB ============ -->
+<section class="frame" data-name="Attack lab" data-hd="lab" data-cur="Attack lab">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:flex-start"><div><h1>Attack lab</h1><p class="sub" style="max-width:70ch">Real attacks inside this computer, on loopback addresses only. Four users are starting to browse the victim&rsquo;s web server&hellip;</p></div>
+      <div class="btn sk" data-go="1" style="margin-left:auto">&#9632; Stop the lab</div></div>
+    <div class="row">
+      <div class="sec sk" style="flex:1.35">
+        <h3>Choose an attack</h3>
+        <div class="col" style="gap:8px">
+          <div class="card sk2 row" style="align-items:center"><div style="flex:1"><b>Port scan</b> <span class="tl">· 2 seconds</span><div class="tl">Tries 200 ports on the victim.</div></div><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk row" style="align-items:center"><div style="flex:1"><b>Password guessing</b> <span class="tl">· 5 seconds</span><div class="tl">Tries 72 common passwords on the login server.</div></div><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk2 row" style="align-items:center"><div style="flex:1"><b>Web flood</b> <span class="tl">· 6 seconds</span><div class="tl">Asks for pages as fast as 30 clients can.</div></div><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk row" style="align-items:center"><div style="flex:1"><b>Slow connections</b> <span class="tl">· 15 seconds</span><div class="tl">Opens 40 connections and never finishes a request.</div></div><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk2 row" style="align-items:center"><div style="flex:1"><b>Botnet login</b> <span class="tl">· 4 seconds</span><div class="tl">Tries 12 factory-default passwords on Telnet, like Mirai.</div></div><div class="btn main sk" data-go="9">Launch</div></div>
+        </div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="sec sk2" style="height:250px"><h3>Was it caught?</h3><div class="ph" style="height:170px"><span>No attacks yet. Each attack is listed here with the time it took to notice it.</span></div></div>
+        <div class="sec sk" style="height:200px"><h3>The honeypot</h3><div class="tl">Fake SSH (22) and Telnet (23). Nobody normal uses them.</div><div class="ph" style="height:96px;margin-top:8px"><span>Nothing has touched the trap yet</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 LAB AFTER ATTACK ============ -->
+<section class="frame" data-name="Attack lab, after two attacks" data-hd="lab" data-cur="Attack lab">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:flex-start"><div><h1>Attack lab</h1><p class="sub">Real attacks inside this computer, on loopback addresses only.</p></div>
+      <div class="btn sk" data-go="1" style="margin-left:auto">&#9632; Stop the lab</div></div>
+    <div class="row">
+      <div class="sec sk" style="flex:1">
+        <h3>Choose an attack</h3>
+        <div class="col" style="gap:7px">
+          <div class="card sk2 row" style="align-items:center;padding:7px 12px"><b style="flex:1">Port scan</b><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk row" style="align-items:center;padding:7px 12px"><b style="flex:1">Password guessing</b><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk2 row" style="align-items:center;padding:7px 12px"><b style="flex:1">Web flood</b><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk row" style="align-items:center;padding:7px 12px"><b style="flex:1">Slow connections</b><div class="btn main sk" data-go="9">Launch</div></div>
+          <div class="card sk2 row" style="align-items:center;padding:7px 12px"><b style="flex:1">Botnet login</b><div class="btn main sk" data-go="9">Launch</div></div>
+        </div>
+      </div>
+      <div class="col" style="flex:1.5">
+        <div class="sec sk2">
+          <h3>Was it caught?</h3>
+          <div class="card sk row" style="align-items:center"><div style="flex:1"><b>Botnet login</b> <span class="tag dark">Caught in 0.4 s</span><div class="tl">From 127.0.0.62 · by the honeypot. Only the trap caught it: to the models these few logins looked normal.</div></div><span class="tap" data-go="7" style="text-decoration:underline">See the alert</span></div>
+          <div class="card sk2 row" style="align-items:center;margin-top:8px"><div style="flex:1"><b>Port scan</b> <span class="tag dark">Caught in 1.9 s</span><div class="tl">From 127.0.0.61 · by the rules and the honeypot</div></div><span class="tap" data-go="7" style="text-decoration:underline">See the alert</span></div>
+        </div>
+        <div class="sec sk">
+          <h3>The honeypot</h3>
+          <table style="font-size:15px">
+            <tr><th>Time</th><th>From</th><th>Port</th><th>Usernames and passwords tried</th></tr>
+            <tr><td>10:51:04</td><td>127.0.0.62</td><td>23 Telnet</td><td>root / xc3511, admin / admin, root / vizxv &hellip;</td></tr>
+            <tr><td>10:50:31</td><td>127.0.0.61</td><td>22 SSH</td><td>(connected, typed nothing)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="note r" style="left:40px;top:600px;width:280px">The timer starts when the attack is launched and stops at the first alert from that attack&rsquo;s address.</div>
+</section>
+
+<!-- ============ 10 RECORDINGS ============ -->
+<section class="frame" data-name="Recordings (upload and past sessions)" data-hd="idle" data-cur="Recordings">
+  <div class="page" style="padding-top:20px">
+    <h1>Recordings</h1>
+    <p class="sub">Open a capture from Wireshark or tcpdump. Its packets go through exactly the same steps as live traffic.</p>
+    <div class="sk2" style="border-style:dashed;height:150px;display:grid;place-items:center;background:#fff">
+      <div style="text-align:center"><div class="btn main sk" data-go="3" style="font-size:19px">Choose file</div><div class="tl" style="margin-top:8px">or drop it here · .pcap or .pcapng, up to 500 MB. It stays on this computer and is deleted after reading.</div></div>
+    </div>
+    <div class="sec sk" style="margin-top:18px">
+      <div class="row" style="align-items:baseline"><h3>Past sessions</h3><span class="tl" style="margin-left:12px">Alerts are kept between restarts. Conversations are kept only for the latest session.</span></div>
+      <table>
+        <tr><th>Started</th><th>Source</th><th>Type</th><th>Result</th><th>Took</th><th>Packets</th><th>Conversations</th><th>Alerts</th></tr>
+        <tr class="tap" data-go="6"><td>26 Dec, 10:50</td><td>loopback</td><td>Attack lab</td><td>Stopped</td><td>3 min</td><td>18,300</td><td>2,410</td><td>9</td></tr>
+        <tr class="tap" data-go="6"><td>26 Dec, 10:41</td><td>demo_synthetic.pcap</td><td>Demo</td><td>Finished</td><td>6 s</td><td>12,480</td><td>1,204</td><td>5</td></tr>
+        <tr class="tap" data-go="6"><td>25 Dec, 21:12</td><td>Wi-Fi</td><td>Live</td><td>Stopped</td><td>12 min</td><td>41,022</td><td>3,118</td><td>2</td></tr>
+        <tr class="tap" data-go="6"><td>25 Dec, 20:55</td><td>office.pcapng</td><td>Recording</td><td>Finished</td><td>14 s</td><td>96,540</td><td>5,870</td><td>0</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 MODEL ============ -->
+<section class="frame" data-name="Model (results)" data-hd="idle" data-cur="Model">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:center"><h1>Model</h1>
+      <div class="seg" style="margin-left:auto" id="mtabs"><a class="tap">Try it</a><a class="tap cur">Results</a><a class="tap">Feature study</a><a class="tap">Training</a><a class="tap">Dataset</a></div></div>
+    <p class="sub">Test the models on real recorded attacks, and see how they were trained and measured.</p>
+    <h2 style="font-size:28px">99.35% of attack flows caught, 0.33% false alarms</h2>
+    <div class="row" style="margin-top:8px">
+      <div class="col" style="flex:1">
+        <div class="sec sk"><h3>What each model contributes</h3>
+          <table><tr><th>Model</th><th>Attacks caught</th><th>False alarms</th></tr>
+            <tr><td>XGBoost alone</td><td>99.35%</td><td>0.23%</td></tr><tr><td>Autoencoder alone</td><td>3.8%</td><td>0.11%</td></tr><tr><td><b>Both (OR rule)</b></td><td><b>99.35%</b></td><td><b>0.33%</b></td></tr></table></div>
+        <div class="sec sk2"><h3>Attack types it had never seen</h3><div class="ph" style="height:96px"><span>bars: Infiltration, Heartbleed (42 flows)</span></div></div>
+      </div>
+      <div class="sec sk2" style="flex:1"><h3>Where the known-attack model gets confused</h3>
+        <div class="ph" style="height:330px"><span>7 &times; 7 confusion matrix: true type in rows, answer in columns</span></div></div>
+    </div>
+  </div>
+  <div class="note" style="left:1020px;top:690px;width:220px">"Try it" draws a real test flow and lets you change its numbers.</div>
+</section>
+
+<!-- ============ 12 SETTINGS ============ -->
+<section class="frame" data-name="Settings" data-hd="idle" data-cur="Settings">
+  <div class="page" style="padding-top:20px">
+    <div class="row" style="align-items:center"><h1>Settings</h1><span style="margin-left:auto">&#10003; Saved</span></div>
+    <p class="sub">Changes are saved as you make them and last until the server restarts.</p>
+    <div class="row">
+      <div class="col" style="flex:1">
+        <div class="sec sk"><h3>Detection model</h3>
+          <div class="card sk2 tap opt" style="background:var(--fill)">&#9673; <b>Behaviour (37 measurements)</b><div class="tl">Recommended for live traffic. No port or TCP-window clues.</div></div>
+          <div class="card sk tap opt" style="margin-top:8px">&#9675; <b>Full (40 measurements)</b><div class="tl">Best score on the dataset, but uses shortcuts.</div></div></div>
+        <div class="sec sk2"><h3>When a quiet conversation counts as finished</h3>
+          <div class="tl">Live watching only. Shorter shows results sooner.</div>
+          <div class="row" style="align-items:center;margin-top:8px"><span>Seconds of silence</span><div class="inp sk" style="min-width:90px;color:var(--ink)">30</div></div></div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="sec sk2"><h3>Sensitivity to unusual traffic</h3>
+          <div class="tl">How odd a flow must look before the anomaly model raises an alert.</div>
+          <div style="position:relative;height:40px;margin-top:16px"><div class="bar" style="position:absolute;inset:12px 0 auto 0"></div><span style="position:absolute;left:46%;top:2px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--ink)"></span></div>
+          <div class="row"><span class="tl">More alerts</span><span class="tl" style="margin-left:auto">Fewer alerts</span></div>
+          <p style="margin:8px 0 0">Limit 0.145, recommended. About 1 in 1,000 normal flows crosses it.</p></div>
+        <div class="sec sk"><h3>System</h3><div class="lines"><div>Version 1.0.0 · models loaded</div><div>Capture: Npcap found</div><div>Database: data/app.db</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note r" style="left:1000px;top:690px;width:240px">The moon button in the header switches dark mode. Light is the default.</div>
+</section>
+
+</div></div>
+<div id="foot">FlowSentinel lo-fi prototype, Software Engineering, NUTECH, December 2026<span class="tip">· click empty space to see what is clickable · arrow keys move between screens</span></div>
+
+<script>
+(function () {
+  const frames = [...document.querySelectorAll(".frame")];
+  const NAV = [["Overview", null], ["Traffic", 4], ["Alerts", 6], ["Attack lab", 8], ["Recordings", 10], ["Model", 11], ["Settings", 12]];
+  const logo = '<svg viewBox="0 0 32 32" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"><path d="M3 8c11 0 13 8 26 8M3 16h26"/><path d="M3 25c11 0 13-9 26-9" stroke-dasharray="4 3"/></svg>';
+  // build the app header on every app screen
+  frames.forEach((f) => {
+    const kind = f.dataset.hd; if (!kind) return;
+    const home = kind === "idle" ? 1 : 3;
+    const hd = document.createElement("div"); hd.className = "hd";
+    const links = NAV.map(([label, to]) => `<a class="tap${f.dataset.cur === label ? " cur" : ""}" data-go="${to === null ? home : to}">${label}${label === "Alerts" && kind !== "idle" ? '<span class="badge">5</span>' : ""}</a>`).join("");
+    const right = kind === "idle"
+      ? '<div class="moon">&#9790;</div><div class="btn main sk" data-go="2">+ New analysis</div>'
+      : `<div class="moon">&#9790;</div><span class="row" style="align-items:center;gap:8px"><span class="dot"></span>${kind === "lab" ? "Attack lab running" : "Reading demo_synthetic.pcap"}</span><div class="btn sk" data-go="1">&#9632; Stop</div>`;
+    hd.innerHTML = `<div class="logo tap" data-go="${home}">${logo}FlowSentinel</div><nav class="nav">${links}</nav><div class="right">${right}</div>`;
+    f.prepend(hd);
+  });
+
+  const scaler = document.getElementById("scaler"), name = document.getElementById("scrname"), menu = document.getElementById("menu");
+  menu.innerHTML = frames.map((f, i) => `<a href="#s${i}" data-i="${i}"><span>${i}</span>${f.dataset.name}</a>`).join("");
+  let cur = 0;
+  function show(i) {
+    cur = Math.max(0, Math.min(frames.length - 1, i));
+    frames.forEach((f, k) => f.classList.toggle("on", k === cur));
+    name.textContent = `${String(cur).padStart(2, "0")} / ${frames.length - 1} · ${frames[cur].dataset.name}`;
+    document.title = `${frames[cur].dataset.name} · FlowSentinel prototype`;
+    [...menu.children].forEach((a, k) => a.classList.toggle("cur", k === cur));
+    if (location.hash !== "#s" + cur) history.replaceState(null, "", "#s" + cur);
+  }
+  function fit() {
+    if (document.body.classList.contains("shot")) return;
+    const w = innerWidth, h = innerHeight - 46 - 22;
+    scaler.style.transform = `translate(-50%,-50%) scale(${Math.min(w / 1280, h / 800) * 0.98})`;
+  }
+  if (new URLSearchParams(location.search).has("shot")) document.body.classList.add("shot");
+  addEventListener("resize", fit); fit();
+  addEventListener("hashchange", () => { const m = /#s(\d+)/.exec(location.hash); if (m) show(+m[1]); });
+  const m0 = /#s(\d+)/.exec(location.hash); show(m0 ? +m0[1] : 0);
+
+  scaler.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) { show(+go.dataset.go); return; }
+    const seg = e.target.closest(".seg a");                 // status buttons and tabs: select in place
+    if (seg) { [...seg.parentNode.children].forEach((a) => a.classList.toggle("cur", a === seg)); return; }
+    const opt = e.target.closest(".opt");                   // model choice in Settings
+    if (opt) { opt.parentNode.querySelectorAll(".opt").forEach((o) => { const on = o === opt; o.style.background = on ? "var(--fill)" : ""; o.innerHTML = o.innerHTML.replace(/^[\u25C9\u25CB]/, on ? "\u25C9" : "\u25CB"); }); return; }
+    const f = frames[cur]; f.classList.add("flash"); setTimeout(() => f.classList.remove("flash"), 650);
+  });
+  document.getElementById("prev").onclick = () => show(cur - 1);
+  document.getElementById("next").onclick = () => show(cur + 1);
+  const btn = document.getElementById("menubtn");
+  btn.onclick = () => { const o = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", o); };
+  menu.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) { e.preventDefault(); show(+a.dataset.i); menu.classList.remove("open"); btn.setAttribute("aria-expanded", false); } });
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(cur + 1);
+    else if (e.key === "ArrowLeft") show(cur - 1);
+    else if (e.key === "Escape") menu.classList.remove("open");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,25 @@
-# FlowSentinel: clickable lo-fi prototype
+# FlowSentinel: Software Engineering project
 
 Software Engineering project, BS-AI 2025 (A), National University of Technology (NUTECH), December 2026.
+Teacher: Ms. Esha Noor.
 
-A clickable wireframe prototype of FlowSentinel, a real-time network intrusion detection system.
-It has 13 screens, starting with how the system runs physically. Click any button to move between
-screens; clicking empty space shows where the links are. The arrow keys also work.
+Group: Waqar Ahmed (F25607101), Abid Haider (F25607121), Muhammad Hammad (F25607151),
+Abdul Rehman (F25607113), Muhammad Umair (F25607105).
 
-Group: Waqar Ahmed, Abid Haider, Muhammad Hammad, Abdul Rehman, Muhammad Umair.
+FlowSentinel is a real-time network intrusion detection system. This repository holds the
+Software Engineering documentation for it and the clickable prototype.
+
+## What is here
+
+| Folder / file | What it is |
+|---|---|
+| `report/` | The full report (PDF and Word): requirements (functional, non-functional, domain), the Incremental model, UML diagrams, prototype and 32 test cases |
+| `index.html` | The clickable lo-fi prototype, 13 screens, starting with how the system runs physically. Live at https://flowsentinel-prototype.vercel.app |
+| `diagrams/` | All 13 diagrams as draw.io files (open them at app.diagrams.net > File > Open from > Device), with PNG exports in `diagrams/png/` |
+| `sketches/` | Photos of our paper sketches (the first, hand-drawn prototype) |
+| `survey/` | Screenshots of the Google Forms results (16 responses) |
+
+## The prototype
+
+Click any button to move between screens; clicking empty space shows where the links are.
+The arrow keys also work.

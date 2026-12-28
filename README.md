@@ -17,7 +17,7 @@ Software Engineering documentation for it and the clickable prototype.
 | `index.html` | The clickable lo-fi prototype, 13 screens, starting with how the system runs physically. Live at https://flowsentinel-prototype.vercel.app |
 | `diagrams/` | All 13 diagrams as draw.io files (open them at app.diagrams.net > File > Open from > Device), with PNG exports in `diagrams/png/` |
 | `sketches/` | Photos of our paper sketches (the first, hand-drawn prototype) |
-| `mockups/` | The 4 mockups made in Moqups (project "FlowSentinel mockups"): how it runs physically, Overview, alert details, attack lab |
+| `mockups/` | The 4 mockups made in Moqups (project "FlowSentinel mockups"): how it runs physically, Overview, alert details, attack lab. View them at https://app.moqups.com/fU3oLJ9BNSCUOJy6WLtBvGSpZECgfJkX/view/page/ad64222d5 |
 | `survey/` | Screenshots of the Google Forms results (19 responses) |
 
 ## The prototype

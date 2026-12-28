@@ -17,7 +17,7 @@ Software Engineering documentation for it and the clickable prototype.
 | `index.html` | The clickable lo-fi prototype, 13 screens, starting with how the system runs physically. Live at https://flowsentinel-prototype.vercel.app |
 | `diagrams/` | All 13 diagrams as draw.io files (open them at app.diagrams.net > File > Open from > Device), with PNG exports in `diagrams/png/` |
 | `sketches/` | Photos of our paper sketches (the first, hand-drawn prototype) |
-| `survey/` | Screenshots of the Google Forms results (16 responses) |
+| `survey/` | Screenshots of the Google Forms results (19 responses) |
 
 ## The prototype
 

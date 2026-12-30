@@ -178,7 +178,7 @@
       <p class="eyebrow">Software Engineering Project</p>
       <h1>FlowSentinel</h1>
       <p class="tagline">How we designed a network-attack dashboard an IT admin can trust.</p>
-      <p class="lede">From a survey of 19 people to 49 testable requirements, the Incremental model, UML diagrams, a Moqups mockup and a clickable prototype, and 32 test cases.</p>
+      <p class="lede">From a survey of 19 people to 49 testable requirements, the Incremental model, UML diagrams, a Moqups mockup and a clickable prototype, then 10 test cases and 73 automated tests.</p>
       <nav class="actions">
         <a class="btn" href="#prototype">Try the prototype</a>
         <a class="link" href="#report">Read the report</a>
@@ -212,7 +212,7 @@
     <div class="stat"><div class="stat-num">19</div><p class="stat-cap">people answered our survey before we designed anything</p></div>
     <div class="stat"><div class="stat-num">49</div><p class="stat-cap">requirements: 28 functional, 12 non-functional and 9 domain</p></div>
     <div class="stat"><div class="stat-num">13</div><p class="stat-cap">diagrams drawn in draw.io: use case, sequence, activity, class and more</p></div>
-    <div class="stat"><div class="stat-num">32</div><p class="stat-cap">written test cases, each linked to a requirement, all passed</p></div>
+    <div class="stat"><div class="stat-num">10</div><p class="stat-cap">test cases, each linked to a requirement, all passed, plus 73 automated tests</p></div>
   </section>
 
   <section class="block" id="prototype">
@@ -230,10 +230,10 @@
   <section class="block" id="report">
     <div class="block-head">
       <div class="num">02</div>
-      <div><h2>Project report</h2><p>The full report, 53 pages: requirements, the selected model, UML diagrams, prototype and test cases. Scroll inside the viewer to read it.</p></div>
+      <div><h2>Project report</h2><p>The full report, 46 pages: requirements, the selected model, UML diagrams, prototype and test cases. Scroll inside the viewer to read it.</p></div>
     </div>
     <iframe class="media pdf" src="../report/FlowSentinel-SE-Report.pdf#view=FitH" title="FlowSentinel Software Engineering report" loading="lazy"></iframe>
-    <p class="under"><a href="../report/FlowSentinel-SE-Report.pdf" download="FlowSentinel SE Report.pdf">Download the report as PDF</a> (5.2 MB)</p>
+    <p class="under"><a href="../report/FlowSentinel-SE-Report.pdf" download="FlowSentinel SE Report.pdf">Download the report as PDF</a> (15.3 MB)</p>
   </section>
 
   <section class="block" id="presentation">
@@ -270,7 +270,7 @@
       <img src="../diagrams/png/incremental_model.png" alt="The Incremental model as we used it" loading="lazy">
       <div>
         <p style="margin-top:0"><b>Why Incremental?</b> We designed, built and tested one small piece at a time, so the most important parts came first and every change cost less.</p>
-        <p class="under" style="font-size:16px">We built FlowSentinel in six increments between 5 and 25 December, in 38 commits: the ML model, the detection engine, the backend, the dashboard, the detection rules and the final polish.</p>
+        <p class="under" style="font-size:16px">We built FlowSentinel in six increments between 5 and 25 December, in 38 commits: the ML model, the detection engine, the backend, the dashboard, the attack lab and rules, and the UI upgrade, honeypot and report.</p>
       </div>
     </div>
     <h3>All 13 diagrams</h3>
@@ -281,13 +281,13 @@
   <section class="block" id="tests">
     <div class="block-head">
       <div class="num">06</div>
-      <div><h2>Test cases</h2><p>Eight of our 32 test cases. All 32, with preconditions and actual results, are in the report.</p></div>
+      <div><h2>Test cases</h2><p>Our 10 test cases. TC-01 to TC-09 run automatically; TC-10 was done by hand on the running app. Preconditions and actual results are in the report.</p></div>
     </div>
     <div class="tablewrap"><table>
       <thead><tr><th>ID</th><th>Requirement</th><th>Test</th><th>Input</th><th>Expected result</th><th>Result</th></tr></thead>
-      <tbody><tr><td class="mono">TC-09</td><td class="mono mute">FR-13</td><td>Attack alert carries its reasons</td><td>A recorded attack flow</td><td>Alert with its top reasons (feature, value, contribution)</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-12</td><td class="mono mute">FR-11</td><td>Port scan is reported once</td><td>One host probes many ports in 10&nbsp;s</td><td>Exactly one PortScan alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-14</td><td class="mono mute">FR-11, FR-12</td><td>SYN flood from spoofed sources</td><td>300 SYNs from different IPs to one server</td><td>One "SYN flood" alert, severity critical</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-16</td><td class="mono mute">FR-11</td><td>Repeated logins are password guessing</td><td>20 or more short login dialogues in 60&nbsp;s</td><td>One BruteForce alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-17</td><td class="mono mute">FR-11</td><td>A busy browser is not a flood</td><td>Many normal page loads</td><td>No alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-21</td><td class="mono mute">FR-03</td><td>A wrong file is refused</td><td>Text file named notes.pcap</td><td>HTTP 400, message mentions pcap</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-22</td><td class="mono mute">FR-05</td><td>Only one session at a time</td><td>Start the demo while it is running</td><td>HTTP 409</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-30</td><td class="mono mute">FR-15, FR-16</td><td>Change an alert's status</td><td>Status "done", then "resolved", then reload</td><td>"done" refused (422); "resolved" kept after reload</td><td><span class="pass">Pass</span></td></tr></tbody>
+      <tbody><tr><td class="mono">TC-01</td><td class="mono mute">FR-07</td><td>Flow ends when both sides send FIN</td><td>TCP handshake, data, FIN from client and server</td><td>Flow ends with reason "fin"</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-02</td><td class="mono mute">FR-13</td><td>Attack alert carries SHAP reasons</td><td>A recorded attack flow</td><td>Alert with its top reasons (feature, value, contribution)</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-03</td><td class="mono mute">FR-10</td><td>Threshold controls unknown anomalies</td><td>Same unusual flow, low then high threshold</td><td>Alert with the low threshold, none with the high one</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-04</td><td class="mono mute">FR-11</td><td>Port scan is reported once</td><td>One host probes many ports in 10&nbsp;s</td><td>Exactly one PortScan alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-05</td><td class="mono mute">FR-11</td><td>Repeated logins are password guessing</td><td>20 or more short login dialogues in 60&nbsp;s</td><td>One BruteForce alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-06</td><td class="mono mute">FR-04, FR-14</td><td>Demo recording end to end</td><td>POST /api/session/demo</td><td>Session finishes; 2 alerts (PortScan, SYN flood) with status "new"</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-07</td><td class="mono mute">FR-03</td><td>A wrong file is refused</td><td>Text file named notes.pcap</td><td>HTTP 400, message mentions pcap</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-08</td><td class="mono mute">FR-21</td><td>Lab refuses addresses outside loopback</td><td>Connect to 192.168.1.5; victim changed to 8.8.8.8</td><td>Refused with "127.0.0.0/8"</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-09</td><td class="mono mute">FR-22</td><td>All lab attacks are detected</td><td>Launch all five attacks</td><td>Every run ends as "detected"</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-10</td><td class="mono mute">FR-15, FR-16</td><td>Change an alert's status (by hand)</td><td>Status "done", then "resolved", then reload; filter by resolved</td><td>"done" refused (422); "resolved" kept after reload; filter finds it</td><td><span class="pass">Pass</span></td></tr></tbody>
     </table></div>
-    <p class="under">The system also has 73 automated unit and integration tests: 72 pass, and 1 needs the full dataset to run.</p>
+    <p class="under">The full automated suite has 73 tests: 72 passed, 1 skipped. In the live attack test we launched all five attacks: all five were caught, and 116 normal page visits raised 0 false alarms.</p>
   </section>
 
   <section class="block" id="code">

@@ -14,6 +14,7 @@ Software Engineering documentation for it and the clickable prototype.
 | Folder / file | What it is |
 |---|---|
 | `report/` | The full report (PDF and Word): requirements (functional, non-functional, domain), the Incremental model, UML diagrams, prototype and 32 test cases |
+| `submission/` | The submission page with everything in one place: prototype, report, presentation, requirements, diagrams and test cases. Live at https://flowsentinel-prototype.vercel.app/submission/ |
 | `index.html` | The clickable lo-fi prototype, 13 screens, starting with how the system runs physically. Live at https://flowsentinel-prototype.vercel.app |
 | `diagrams/` | All 13 diagrams as draw.io files (open them at app.diagrams.net > File > Open from > Device), with PNG exports in `diagrams/png/` |
 | `sketches/` | Photos of our paper sketches (the first, hand-drawn prototype) |

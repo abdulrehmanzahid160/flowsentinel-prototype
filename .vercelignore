@@ -1,6 +1,6 @@
-# The website is only the clickable prototype (index.html). The report and its files stay in the repository.
-report
-diagrams
-sketches
-survey
-mockups
+# The website is the clickable prototype (index.html) and the submission page (submission/).
+# The Word report, the draw.io sources and the full-size sketch photos stay only in the repository.
+README.md
+report/*.docx
+diagrams/*.drawio
+sketches/

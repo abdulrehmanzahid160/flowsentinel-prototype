@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowSentinel - Software Engineering PBL Project</title>
+<meta name="description" content="FlowSentinel: how we designed a network intrusion detection dashboard. Software Engineering PBL project, Department of Artificial Intelligence, National University of Technology.">
+<meta property="og:title" content="FlowSentinel - Software Engineering PBL Project">
+<meta property="og:description" content="Prototype, report, presentation, requirements, UML diagrams and test cases.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbfaf6; --ink: #15201c; --muted: #5d6a64; --rule: #dde2dc;
+    --green: #0b5a49; --green-soft: #e6efea; --red: #b3261e;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--green); text-underline-offset: 3px; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .inst { display: flex; align-items: center; gap: 14px; }
+  .inst img { width: 52px; height: 52px; }
+  .inst-name { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.2; }
+  .inst-dept { color: var(--muted); font-size: 14.5px; }
+  .meta { font: 13px/1.5 var(--mono); color: var(--muted); text-align: right; letter-spacing: .02em; }
+
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding: 64px 0 56px; }
+  .eyebrow { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); margin: 0 0 18px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(52px, 8vw, 92px); line-height: .95; letter-spacing: -.025em; margin: 0 0 18px; }
+  .tagline { font-family: var(--serif); font-size: clamp(21px, 2.4vw, 27px); line-height: 1.3; margin: 0 0 18px; max-width: 30ch; }
+  .lede { color: var(--muted); max-width: 52ch; margin: 0 0 30px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+  .btn { background: var(--green); color: #fff; text-decoration: none; font-weight: 500; padding: 12px 22px; border-radius: 6px; }
+  .btn:hover { background: #08473a; }
+  .actions .link { font-weight: 500; }
+  .diagram { width: 100%; height: auto; display: block; }
+  .dots circle { fill: #c3cec9; animation: sort 9s ease-in-out infinite; }
+  @keyframes sort {
+    0%, 22% { transform: translate(var(--dx), var(--dy)); fill: #c3cec9; }
+    42%, 84% { transform: translate(0, 0); fill: var(--c); }
+    100% { transform: translate(var(--dx), var(--dy)); fill: #c3cec9; }
+  }
+  .lbl { animation: lbl 9s ease-in-out infinite; }
+  @keyframes lbl { 0%, 40% { opacity: 0; } 48%, 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
+  .lbl .big { font: 500 26px var(--serif); fill: var(--ink); }
+  .lbl .cap { font: 500 10.5px var(--mono); fill: var(--muted); letter-spacing: .12em; }
+  .diagram .title { font: 500 12px var(--mono); fill: var(--ink); letter-spacing: .04em; }
+
+  .people { border-top: 1px solid var(--ink); padding: 34px 0 8px; display: grid; grid-template-columns: 200px 1fr; row-gap: 28px; }
+  .col-label { font: 500 12.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 6px; }
+  .members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .members li { display: flex; flex-direction: column; gap: 2px; }
+  .m-name { font-family: var(--serif); font-size: 20px; line-height: 1.25; }
+  .m-roll { font: 14px var(--mono); color: var(--muted); letter-spacing: .04em; }
+  .m-part { font-size: 14px; color: var(--green); }
+  .teacher { font-family: var(--serif); font-size: 22px; }
+
+  .results { display: grid; grid-template-columns: repeat(4, 1fr); margin: 48px 0 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .stat { padding: 26px 22px 24px 0; }
+  .stat + .stat { padding-left: 22px; border-left: 1px solid var(--rule); }
+  .stat-num { font-family: var(--serif); font-weight: 500; font-size: 44px; line-height: 1; color: var(--green); letter-spacing: -.02em; }
+  .stat-cap { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+
+  .block { padding: 72px 0 0; scroll-margin-top: 16px; }
+  .block-head { display: grid; grid-template-columns: 200px 1fr; align-items: baseline; margin-bottom: 22px; }
+  .num { font: 500 13px var(--mono); color: var(--green); letter-spacing: .1em; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 34px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -.01em; }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 40px 0 14px; }
+  .block-head p { margin: 0; color: var(--muted); }
+  .media { display: block; width: 100%; border: 0; border-radius: 10px; background: #101a16; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 14px 40px rgba(21,32,28,.10); }
+  .proto { aspect-ratio: 16 / 10; background: #fff; }
+  .pdf { height: 88vh; min-height: 560px; max-height: 980px; background: #525659; }
+  .under { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+
+  .row5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .thumb { margin: 0; }
+  .thumb a { display: block; background: #fff; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .2s; }
+  .thumb a:hover img { transform: scale(1.03); }
+  .thumb figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+  .thumb figcaption b { display: block; color: var(--ink); font-weight: 500; }
+
+  .vids { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .vid { margin: 0; }
+  .vid video { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 10px 30px rgba(21,32,28,.10); }
+  .vid figcaption { font-size: 14.5px; color: var(--muted); margin-top: 10px; }
+  .vid figcaption b { display: block; color: var(--ink); font-family: var(--serif); font-weight: 500; font-size: 19px; }
+  .vid figcaption span { color: var(--green); }
+  .dl { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; }
+
+  .kinds { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .kind { padding: 22px 22px 22px 0; }
+  .kind + .kind { padding-left: 22px; border-left: 1px solid var(--rule); }
+  .kind .k-num { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--green); }
+  .kind .k-name { font-weight: 500; margin: 6px 0 10px; }
+  .kind .k-ex { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+  .kind .k-ex code { font: 500 13px var(--mono); color: var(--ink); }
+  .note { background: var(--green-soft); border-radius: 8px; padding: 16px 20px; margin: 22px 0 0; font-size: 15.5px; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .shot { display: block; background: #fff; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .shot img { width: 100%; display: block; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .two img { width: 100%; background: #fff; border: 1px solid var(--rule); border-radius: 8px; display: block; }
+  .dg { display: grid; grid-template-columns: 200px 1fr; padding: 18px 0; border-top: 1px solid var(--rule); }
+  .dg-h { font: 500 12.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
+  .dg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th { text-align: left; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--ink); }
+  td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.45; }
+  td.mono { font: 500 13.5px var(--mono); white-space: nowrap; }
+  td.mute { color: var(--muted); font-weight: 400; }
+  .pass { display: inline-block; font: 500 12px var(--mono); color: #fff; background: var(--green); border-radius: 99px; padding: 2px 10px; }
+  .tablewrap { overflow-x: auto; }
+
+  .repos { display: grid; gap: 22px; }
+  .repo { display: inline-flex; align-items: center; gap: 14px; font: 500 clamp(16px, 2.1vw, 22px)/1.4 var(--mono); }
+  .repo span { word-break: break-all; }
+  .repo-cap { margin: 4px 0 0 48px; color: var(--muted); font-size: 15px; }
+  .gh-lg { width: 34px; height: 34px; flex: none; color: var(--ink); }
+  .gh-sm { width: 18px; height: 18px; flex: none; }
+  .gh-link { display: inline-flex; align-items: center; gap: 8px; }
+  .stack { margin: 22px 0 0; color: var(--muted); }
+  .stack span { font-family: var(--mono); font-size: 14.5px; color: var(--ink); }
+
+  footer { margin-top: 96px; border-top: 1px solid var(--rule); padding: 26px 0 40px; display: flex; justify-content: space-between; align-items: center; gap: 20px; color: var(--muted); font-size: 14px; }
+  footer .inst img { width: 30px; height: 30px; }
+
+  @media (max-width: 900px) {
+    .hero, .two { grid-template-columns: 1fr; padding-top: 44px; }
+    .people, .block-head, .dg { grid-template-columns: 1fr; }
+    .col-label, .dg-h { padding: 0 0 10px; }
+    .members { grid-template-columns: repeat(2, 1fr); }
+    .results { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .row5 { grid-template-columns: repeat(3, 1fr); }
+    .shots { grid-template-columns: repeat(2, 1fr); }
+    .vids { grid-template-columns: 1fr; }
+    .kinds { grid-template-columns: 1fr; }
+    .kind + .kind { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  }
+  @media (max-width: 560px) {
+    .page { padding: 0 20px; }
+    .top { flex-direction: column; align-items: flex-start; }
+    .meta { text-align: left; }
+    .members, .results { grid-template-columns: 1fr; }
+    .stat, .stat + .stat { padding-left: 0; border-left: 0; }
+    .stat + .stat { border-top: 1px solid var(--rule); }
+    .row5, .dg-row { grid-template-columns: repeat(2, 1fr); }
+    footer { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dots circle { animation: none; fill: var(--c); } .lbl { animation: none; opacity: 1; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="inst">
+      <img src="nutech.png" alt="NUTECH logo">
+      <div><div class="inst-name">National University of Technology</div><div class="inst-dept">Department of Artificial Intelligence</div></div>
+    </div>
+    <div class="meta">Software Engineering · BS-AI 2025 (A)<br>Project-Based Learning · December 2026</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Software Engineering Project</p>
+      <h1>FlowSentinel</h1>
+      <p class="tagline">How we designed a network-attack dashboard an IT admin can trust.</p>
+      <p class="lede">From a survey of 19 people to 49 testable requirements, the Incremental model, UML diagrams, a Moqups mockup and a clickable prototype, and 32 test cases.</p>
+      <nav class="actions">
+        <a class="btn" href="#prototype">Try the prototype</a>
+        <a class="link" href="#report">Read the report</a>
+        <a class="link" href="#presentation">Presentation</a>
+        <a class="link gh-link" href="https://github.com/abdulrehmanzahid160/flowsentinel-prototype" target="_blank" rel="noopener"><svg class="gh-sm" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Files on GitHub</a>
+      </nav>
+    </div>
+    <figure style="margin:0">
+      <svg class="diagram" viewBox="0 0 480 400" role="img" aria-label="Animation: 49 requirement dots sort themselves into 28 functional, 12 non-functional and 9 domain requirements">
+        <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dde2dc"/></pattern></defs>
+        <rect width="480" height="400" fill="url(#grid)"/>
+        <g class="dots"><circle cx="34" cy="176" r="6.5" style="--dx:130px;--dy:-67px;--c:#0b5a49;animation-delay:-0.000s"/><circle cx="54" cy="176" r="6.5" style="--dx:251px;--dy:-87px;--c:#0b5a49;animation-delay:-0.012s"/><circle cx="74" cy="176" r="6.5" style="--dx:182px;--dy:-11px;--c:#0b5a49;animation-delay:-0.024s"/><circle cx="94" cy="176" r="6.5" style="--dx:-45px;--dy:26px;--c:#0b5a49;animation-delay:-0.036s"/><circle cx="114" cy="176" r="6.5" style="--dx:-60px;--dy:-82px;--c:#0b5a49;animation-delay:-0.048s"/><circle cx="134" cy="176" r="6.5" style="--dx:73px;--dy:109px;--c:#0b5a49;animation-delay:-0.060s"/><circle cx="154" cy="176" r="6.5" style="--dx:-77px;--dy:-48px;--c:#0b5a49;animation-delay:-0.072s"/><circle cx="34" cy="196" r="6.5" style="--dx:261px;--dy:120px;--c:#0b5a49;animation-delay:-0.084s"/><circle cx="54" cy="196" r="6.5" style="--dx:392px;--dy:-114px;--c:#0b5a49;animation-delay:-0.096s"/><circle cx="74" cy="196" r="6.5" style="--dx:321px;--dy:-51px;--c:#0b5a49;animation-delay:-0.108s"/><circle cx="94" cy="196" r="6.5" style="--dx:-8px;--dy:-95px;--c:#0b5a49;animation-delay:-0.120s"/><circle cx="114" cy="196" r="6.5" style="--dx:43px;--dy:86px;--c:#0b5a49;animation-delay:-0.132s"/><circle cx="134" cy="196" r="6.5" style="--dx:-32px;--dy:25px;--c:#0b5a49;animation-delay:-0.144s"/><circle cx="154" cy="196" r="6.5" style="--dx:146px;--dy:-29px;--c:#0b5a49;animation-delay:-0.156s"/><circle cx="34" cy="216" r="6.5" style="--dx:227px;--dy:-130px;--c:#0b5a49;animation-delay:-0.168s"/><circle cx="54" cy="216" r="6.5" style="--dx:-4px;--dy:-92px;--c:#0b5a49;animation-delay:-0.180s"/><circle cx="74" cy="216" r="6.5" style="--dx:86px;--dy:6px;--c:#0b5a49;animation-delay:-0.192s"/><circle cx="94" cy="216" r="6.5" style="--dx:126px;--dy:-68px;--c:#0b5a49;animation-delay:-0.204s"/><circle cx="114" cy="216" r="6.5" style="--dx:253px;--dy:36px;--c:#0b5a49;animation-delay:-0.216s"/><circle cx="134" cy="216" r="6.5" style="--dx:-5px;--dy:3px;--c:#0b5a49;animation-delay:-0.228s"/><circle cx="154" cy="216" r="6.5" style="--dx:97px;--dy:82px;--c:#0b5a49;animation-delay:-0.240s"/><circle cx="34" cy="236" r="6.5" style="--dx:305px;--dy:-91px;--c:#0b5a49;animation-delay:-0.252s"/><circle cx="54" cy="236" r="6.5" style="--dx:36px;--dy:-39px;--c:#0b5a49;animation-delay:-0.264s"/><circle cx="74" cy="236" r="6.5" style="--dx:-33px;--dy:8px;--c:#0b5a49;animation-delay:-0.276s"/><circle cx="94" cy="236" r="6.5" style="--dx:260px;--dy:-17px;--c:#0b5a49;animation-delay:-0.288s"/><circle cx="114" cy="236" r="6.5" style="--dx:210px;--dy:-11px;--c:#0b5a49;animation-delay:-0.300s"/><circle cx="134" cy="236" r="6.5" style="--dx:141px;--dy:-47px;--c:#0b5a49;animation-delay:-0.312s"/><circle cx="154" cy="236" r="6.5" style="--dx:233px;--dy:80px;--c:#0b5a49;animation-delay:-0.324s"/><circle cx="206" cy="176" r="6.5" style="--dx:23px;--dy:67px;--c:#5f9c8b;animation-delay:-0.336s"/><circle cx="226" cy="176" r="6.5" style="--dx:-35px;--dy:68px;--c:#5f9c8b;animation-delay:-0.348s"/><circle cx="246" cy="176" r="6.5" style="--dx:-197px;--dy:94px;--c:#5f9c8b;animation-delay:-0.360s"/><circle cx="266" cy="176" r="6.5" style="--dx:-122px;--dy:2px;--c:#5f9c8b;animation-delay:-0.372s"/><circle cx="206" cy="196" r="6.5" style="--dx:-27px;--dy:104px;--c:#5f9c8b;animation-delay:-0.384s"/><circle cx="226" cy="196" r="6.5" style="--dx:212px;--dy:-87px;--c:#5f9c8b;animation-delay:-0.396s"/><circle cx="246" cy="196" r="6.5" style="--dx:33px;--dy:-58px;--c:#5f9c8b;animation-delay:-0.408s"/><circle cx="266" cy="196" r="6.5" style="--dx:-240px;--dy:-17px;--c:#5f9c8b;animation-delay:-0.420s"/><circle cx="206" cy="216" r="6.5" style="--dx:230px;--dy:34px;--c:#5f9c8b;animation-delay:-0.432s"/><circle cx="226" cy="216" r="6.5" style="--dx:187px;--dy:57px;--c:#5f9c8b;animation-delay:-0.444s"/><circle cx="246" cy="216" r="6.5" style="--dx:-52px;--dy:-42px;--c:#5f9c8b;animation-delay:-0.456s"/><circle cx="266" cy="216" r="6.5" style="--dx:-197px;--dy:19px;--c:#5f9c8b;animation-delay:-0.468s"/><circle cx="342" cy="176" r="6.5" style="--dx:-228px;--dy:-64px;--c:#a3b2ab;animation-delay:-0.480s"/><circle cx="362" cy="176" r="6.5" style="--dx:-191px;--dy:-92px;--c:#a3b2ab;animation-delay:-0.492s"/><circle cx="382" cy="176" r="6.5" style="--dx:-358px;--dy:-67px;--c:#a3b2ab;animation-delay:-0.504s"/><circle cx="342" cy="196" r="6.5" style="--dx:-274px;--dy:-31px;--c:#a3b2ab;animation-delay:-0.516s"/><circle cx="362" cy="196" r="6.5" style="--dx:-327px;--dy:101px;--c:#a3b2ab;animation-delay:-0.528s"/><circle cx="382" cy="196" r="6.5" style="--dx:-157px;--dy:-0px;--c:#a3b2ab;animation-delay:-0.540s"/><circle cx="342" cy="216" r="6.5" style="--dx:-170px;--dy:-77px;--c:#a3b2ab;animation-delay:-0.552s"/><circle cx="362" cy="216" r="6.5" style="--dx:20px;--dy:-104px;--c:#a3b2ab;animation-delay:-0.564s"/><circle cx="382" cy="216" r="6.5" style="--dx:-130px;--dy:108px;--c:#a3b2ab;animation-delay:-0.576s"/></g>
+        <g class="lbl">
+          <text class="big" x="34" y="290">28</text><text class="cap" x="34" y="310">FUNCTIONAL</text>
+          <text class="big" x="206" y="290">12</text><text class="cap" x="206" y="310">NON-FUNCTIONAL</text>
+          <text class="big" x="342" y="290">9</text><text class="cap" x="342" y="310">DOMAIN</text>
+        </g>
+        <text class="title" x="34" y="52">49 requirements from 19 survey answers</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="people">
+    <div class="col-label">Group members</div>
+    <ul class="members"><li><span class="m-name">Waqar Ahmed</span><span class="m-roll">F25607101</span><span class="m-part">Selected model</span></li><li><span class="m-name">Abdul Rehman</span><span class="m-roll">F25607113</span><span class="m-part">Requirements</span></li><li><span class="m-name">Muhammad Hammad</span><span class="m-roll">F25607151</span><span class="m-part">UML diagrams</span></li><li><span class="m-name">Abid Haider</span><span class="m-roll">F25607121</span><span class="m-part">Prototype</span></li><li><span class="m-name">Muhammad Umair</span><span class="m-roll">F25607105</span><span class="m-part">Test cases</span></li></ul>
+    <div class="col-label">Submitted to</div>
+    <div class="teacher">Mam Esha Noor</div>
+  </section>
+
+  <section class="results" aria-label="Key numbers">
+    <div class="stat"><div class="stat-num">19</div><p class="stat-cap">people answered our survey before we designed anything</p></div>
+    <div class="stat"><div class="stat-num">49</div><p class="stat-cap">requirements: 28 functional, 12 non-functional and 9 domain</p></div>
+    <div class="stat"><div class="stat-num">13</div><p class="stat-cap">diagrams drawn in draw.io: use case, sequence, activity, class and more</p></div>
+    <div class="stat"><div class="stat-num">32</div><p class="stat-cap">written test cases, each linked to a requirement, all passed</p></div>
+  </section>
+
+  <section class="block" id="prototype">
+    <div class="block-head">
+      <div class="num">01</div>
+      <div><h2>Prototype</h2><p>A clickable prototype with 13 screens. It starts with how the system runs physically. Click any button to move between screens.</p></div>
+    </div>
+    <iframe class="media proto" src="/" title="FlowSentinel clickable prototype" loading="lazy"></iframe>
+    <p class="under">Open it full screen at <a href="https://flowsentinel-prototype.vercel.app" target="_blank" rel="noopener">flowsentinel-prototype.vercel.app</a>. The arrow keys also work.</p>
+    <h3>From paper to mockup</h3>
+    <div class="row5"><figure class="thumb"><a href="media/sketch_umair.jpg" target="_blank" rel="noopener"><img src="media/sketch_umair.jpg" alt="Paper sketch: Umair's hand-drawn Attack lab screen" loading="lazy"></a><figcaption><b>Paper sketch</b>Umair's hand-drawn Attack lab screen</figcaption></figure><figure class="thumb"><a href="../mockups/m1_physical_setup.png" target="_blank" rel="noopener"><img src="../mockups/m1_physical_setup.png" alt="How it runs: the physical setup, in Moqups" loading="lazy"></a><figcaption><b>How it runs</b>the physical setup, in Moqups</figcaption></figure><figure class="thumb"><a href="../mockups/m2_overview.png" target="_blank" rel="noopener"><img src="../mockups/m2_overview.png" alt="Overview: the live dashboard" loading="lazy"></a><figcaption><b>Overview</b>the live dashboard</figcaption></figure><figure class="thumb"><a href="../mockups/m3_alert_details.png" target="_blank" rel="noopener"><img src="../mockups/m3_alert_details.png" alt="Alert details: why an alert was raised" loading="lazy"></a><figcaption><b>Alert details</b>why an alert was raised</figcaption></figure><figure class="thumb"><a href="../mockups/m4_attack_lab.png" target="_blank" rel="noopener"><img src="../mockups/m4_attack_lab.png" alt="Attack lab: safe practice attacks" loading="lazy"></a><figcaption><b>Attack lab</b>safe practice attacks</figcaption></figure></div>
+    <p class="under">The four mockups were made in Moqups. <a href="https://app.moqups.com/fU3oLJ9BNSCUOJy6WLtBvGSpZECgfJkX/view/page/ad64222d5" target="_blank" rel="noopener">Open the Moqups project (view only)</a></p>
+  </section>
+
+  <section class="block" id="report">
+    <div class="block-head">
+      <div class="num">02</div>
+      <div><h2>Project report</h2><p>The full report, 53 pages: requirements, the selected model, UML diagrams, prototype and test cases. Scroll inside the viewer to read it.</p></div>
+    </div>
+    <iframe class="media pdf" src="../report/FlowSentinel-SE-Report.pdf#view=FitH" title="FlowSentinel Software Engineering report" loading="lazy"></iframe>
+    <p class="under"><a href="../report/FlowSentinel-SE-Report.pdf" download="FlowSentinel SE Report.pdf">Download the report as PDF</a> (5.2 MB)</p>
+  </section>
+
+  <section class="block" id="presentation">
+    <div class="block-head">
+      <div class="num">03</div>
+      <div><h2>Presentation</h2><p>30 slides, one presenter per part. These four short videos play inside the slides.</p></div>
+    </div>
+    <div class="vids"><figure class="vid"><video controls preload="none" poster="media/cover_survey.jpg" src="media/v_survey.mp4"></video><figcaption><b>What 19 people told us</b>The survey, and the requirement it created · <span>Abdul Rehman</span></figcaption></figure><figure class="vid"><video controls preload="none" poster="media/cover_seq.jpg" src="media/v_seq.mp4"></video><figcaption><b>One alert, start to finish</b>Our sequence diagram, built step by step · <span>Muhammad Hammad</span></figcaption></figure><figure class="vid"><video controls preload="none" poster="media/cover_proto.jpg" src="media/v_proto.mp4"></video><figcaption><b>From a sketch to a website</b>Umair's Attack lab screen in four steps · <span>Abid Haider</span></figcaption></figure><figure class="vid"><video controls preload="none" poster="media/cover_test.jpg" src="media/v_test.mp4"></video><figcaption><b>How we tested it</b>Automated tests, defects and three test cases · <span>Muhammad Umair</span></figcaption></figure></div>
+    <a class="btn dl" href="media/FlowSentinel-SE-Presentation.pptx" download="FlowSentinel - SE Presentation.pptx">Download the slides (PowerPoint, 10.8 MB)</a>
+  </section>
+
+  <section class="block" id="requirements">
+    <div class="block-head">
+      <div class="num">04</div>
+      <div><h2>Requirements</h2><p>We asked first, then wrote every requirement so it can be tested.</p></div>
+    </div>
+    <div class="kinds">
+      <div class="kind"><div class="k-num">28</div><div class="k-name">Functional</div><div class="k-ex"><code>FR-13</code> Every alert explains why it was raised. The survey asked for this.</div></div>
+      <div class="kind"><div class="k-num">12</div><div class="k-name">Non-functional</div><div class="k-ex"><code>NFR-03</code> An alert appears within 20 seconds. Measured: at most 15.1&nbsp;s.</div></div>
+      <div class="kind"><div class="k-num">9</div><div class="k-name">Domain</div><div class="k-ex"><code>DR-06</code> Only warn, never block traffic. A wrong block would cut off real users.</div></div>
+    </div>
+    <p class="note"><b>MoSCoW priority</b> for the 28 functional requirements: 15 Must have, 10 Should have, 3 Could have. The Must-haves were built first.</p>
+    <h3>The survey: 19 responses</h3>
+    <div class="shots"><a class="shot" href="../survey/question_1.png" target="_blank" rel="noopener"><img src="../survey/question_1.png" alt="Google Forms results, question 1" loading="lazy"></a><a class="shot" href="../survey/question_2.png" target="_blank" rel="noopener"><img src="../survey/question_2.png" alt="Google Forms results, question 2" loading="lazy"></a><a class="shot" href="../survey/question_3.png" target="_blank" rel="noopener"><img src="../survey/question_3.png" alt="Google Forms results, question 3" loading="lazy"></a><a class="shot" href="../survey/question_4.png" target="_blank" rel="noopener"><img src="../survey/question_4.png" alt="Google Forms results, question 4" loading="lazy"></a><a class="shot" href="../survey/question_5.png" target="_blank" rel="noopener"><img src="../survey/question_5.png" alt="Google Forms results, question 5" loading="lazy"></a><a class="shot" href="../survey/question_6.png" target="_blank" rel="noopener"><img src="../survey/question_6.png" alt="Google Forms results, question 6" loading="lazy"></a><a class="shot" href="../survey/question_7.png" target="_blank" rel="noopener"><img src="../survey/question_7.png" alt="Google Forms results, question 7" loading="lazy"></a></div>
+    <p class="under">Real Google Forms results. Click a picture to see it full size.</p>
+  </section>
+
+  <section class="block" id="uml">
+    <div class="block-head">
+      <div class="num">05</div>
+      <div><h2>Selected model and UML</h2><p>We chose the Incremental model, then drew the plan before writing code.</p></div>
+    </div>
+    <div class="two">
+      <img src="../diagrams/png/incremental_model.png" alt="The Incremental model as we used it" loading="lazy">
+      <div>
+        <p style="margin-top:0"><b>Why Incremental?</b> We designed, built and tested one small piece at a time, so the most important parts came first and every change cost less.</p>
+        <p class="under" style="font-size:16px">We built FlowSentinel in six increments between 5 and 25 December, in 38 commits: the ML model, the detection engine, the backend, the dashboard, the detection rules and the final polish.</p>
+      </div>
+    </div>
+    <h3>All 13 diagrams</h3>
+    <div class="dg"><div class="dg-h">Use case</div><div class="dg-row"><figure class="thumb d"><a href="../diagrams/png/uc_monitoring.png" target="_blank" rel="noopener"><img src="../diagrams/png/uc_monitoring.png" alt="Use case diagram: Monitoring" loading="lazy"></a><figcaption>Monitoring</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/uc_lab.png" target="_blank" rel="noopener"><img src="../diagrams/png/uc_lab.png" alt="Use case diagram: Attack lab" loading="lazy"></a><figcaption>Attack lab</figcaption></figure></div></div><div class="dg"><div class="dg-h">Sequence</div><div class="dg-row"><figure class="thumb d"><a href="../diagrams/png/sd1_live_detection.png" target="_blank" rel="noopener"><img src="../diagrams/png/sd1_live_detection.png" alt="Sequence diagram: Live detection" loading="lazy"></a><figcaption>Live detection</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/sd2_triage.png" target="_blank" rel="noopener"><img src="../diagrams/png/sd2_triage.png" alt="Sequence diagram: Handling an alert" loading="lazy"></a><figcaption>Handling an alert</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/sd3_lab_botnet.png" target="_blank" rel="noopener"><img src="../diagrams/png/sd3_lab_botnet.png" alt="Sequence diagram: Botnet login in the lab" loading="lazy"></a><figcaption>Botnet login in the lab</figcaption></figure></div></div><div class="dg"><div class="dg-h">Activity</div><div class="dg-row"><figure class="thumb d"><a href="../diagrams/png/ad1_flow_life.png" target="_blank" rel="noopener"><img src="../diagrams/png/ad1_flow_life.png" alt="Activity diagram: Life of a flow" loading="lazy"></a><figcaption>Life of a flow</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/ad2_detection.png" target="_blank" rel="noopener"><img src="../diagrams/png/ad2_detection.png" alt="Activity diagram: Detection" loading="lazy"></a><figcaption>Detection</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/ad3_admin_workflow.png" target="_blank" rel="noopener"><img src="../diagrams/png/ad3_admin_workflow.png" alt="Activity diagram: Admin workflow" loading="lazy"></a><figcaption>Admin workflow</figcaption></figure></div></div><div class="dg"><div class="dg-h">Class</div><div class="dg-row"><figure class="thumb d"><a href="../diagrams/png/class_backend.png" target="_blank" rel="noopener"><img src="../diagrams/png/class_backend.png" alt="Class diagram: Backend" loading="lazy"></a><figcaption>Backend</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/class_engine.png" target="_blank" rel="noopener"><img src="../diagrams/png/class_engine.png" alt="Class diagram: Detection engine" loading="lazy"></a><figcaption>Detection engine</figcaption></figure></div></div><div class="dg"><div class="dg-h">Architecture and deployment</div><div class="dg-row"><figure class="thumb d"><a href="../diagrams/png/arch_layers.png" target="_blank" rel="noopener"><img src="../diagrams/png/arch_layers.png" alt="Architecture and deployment diagram: Four layers" loading="lazy"></a><figcaption>Four layers</figcaption></figure><figure class="thumb d"><a href="../diagrams/png/deployment.png" target="_blank" rel="noopener"><img src="../diagrams/png/deployment.png" alt="Architecture and deployment diagram: Deployment" loading="lazy"></a><figcaption>Deployment</figcaption></figure></div></div>
+    <p class="under">Click a diagram to open it full size. <a href="https://github.com/abdulrehmanzahid160/flowsentinel-prototype/tree/main/diagrams" target="_blank" rel="noopener">The editable draw.io files are on GitHub.</a></p>
+  </section>
+
+  <section class="block" id="tests">
+    <div class="block-head">
+      <div class="num">06</div>
+      <div><h2>Test cases</h2><p>Eight of our 32 test cases. All 32, with preconditions and actual results, are in the report.</p></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Test</th><th>Input</th><th>Expected result</th><th>Result</th></tr></thead>
+      <tbody><tr><td class="mono">TC-09</td><td class="mono mute">FR-13</td><td>Attack alert carries its reasons</td><td>A recorded attack flow</td><td>Alert with its top reasons (feature, value, contribution)</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-12</td><td class="mono mute">FR-11</td><td>Port scan is reported once</td><td>One host probes many ports in 10&nbsp;s</td><td>Exactly one PortScan alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-14</td><td class="mono mute">FR-11, FR-12</td><td>SYN flood from spoofed sources</td><td>300 SYNs from different IPs to one server</td><td>One "SYN flood" alert, severity critical</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-16</td><td class="mono mute">FR-11</td><td>Repeated logins are password guessing</td><td>20 or more short login dialogues in 60&nbsp;s</td><td>One BruteForce alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-17</td><td class="mono mute">FR-11</td><td>A busy browser is not a flood</td><td>Many normal page loads</td><td>No alert</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-21</td><td class="mono mute">FR-03</td><td>A wrong file is refused</td><td>Text file named notes.pcap</td><td>HTTP 400, message mentions pcap</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-22</td><td class="mono mute">FR-05</td><td>Only one session at a time</td><td>Start the demo while it is running</td><td>HTTP 409</td><td><span class="pass">Pass</span></td></tr><tr><td class="mono">TC-30</td><td class="mono mute">FR-15, FR-16</td><td>Change an alert's status</td><td>Status "done", then "resolved", then reload</td><td>"done" refused (422); "resolved" kept after reload</td><td><span class="pass">Pass</span></td></tr></tbody>
+    </table></div>
+    <p class="under">The system also has 73 automated unit and integration tests: 72 pass, and 1 needs the full dataset to run.</p>
+  </section>
+
+  <section class="block" id="code">
+    <div class="block-head">
+      <div class="num">07</div>
+      <div><h2>Files and code</h2><p>Everything on this page, and the system it describes.</p></div>
+    </div>
+    <div class="repos">
+      <div><a class="repo" href="https://github.com/abdulrehmanzahid160/flowsentinel-prototype" target="_blank" rel="noopener"><svg class="gh-lg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>github.com/abdulrehmanzahid160/flowsentinel-prototype</span></a><p class="repo-cap">Report (PDF and Word), draw.io diagrams, sketches, mockups, survey results and the prototype</p></div>
+      <div><a class="repo" href="https://github.com/waqaramd55/Network-Anomaly-Detection_ML" target="_blank" rel="noopener"><svg class="gh-lg" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>github.com/waqaramd55/Network-Anomaly-Detection_ML</span></a><p class="repo-cap">The FlowSentinel system itself: backend, machine learning models and dashboard</p></div>
+    </div>
+    <p class="stack">Designed with <span>Google Forms</span>, <span>draw.io</span>, <span>Moqups</span> and a hand-built <span>HTML</span> prototype. Built with <span>Python</span>, <span>FastAPI</span>, <span>SQLite</span>, <span>React</span> and <span>XGBoost</span>.</p>
+  </section>
+
+  <footer>
+    <div class="inst"><img src="nutech.png" alt=""><span>National University of Technology · Department of Artificial Intelligence</span></div>
+    <span>FlowSentinel · December 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>
